@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Periodic cell permeability</title>
+<meta name="claude:search" content="A two-step flow simulator for porous media. On the model page a person sets one grain or a random periodic cell with sliders and radio buttons and sees the meshed cell and a grid of nine cells. After Run, the results page shows water particles moving around sand-coloured grains, the permeability tensor and a polar chart of K in every direction. Also known as a unit cell homogenization or Darcy permeability demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1626);--ink:light-dark(#13213a,#e8eef8);--soft:light-dark(#51607a,#a3b2ca);--line:light-dark(#ccd5e2,#33445f);--blue:light-dark(#1553b0,#7db8f5);--band:light-dark(#1553b0,#0f3b80);--sand:#e6c894}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.in{max-width:1180px;margin:auto;padding-inline:max(3vw,16px)}
+h1,h2{line-height:1.1;margin:0;font-weight:700;letter-spacing:-.015em;text-wrap:balance}h1{font-size:clamp(24px,2.6vw,34px)}h2{font-size:19px}p{margin:.5em 0}.soft{color:var(--soft)}
+button,select,input{font:inherit}:focus-visible{outline:3px solid #e2381a;outline-offset:2px}
+.b{min-height:48px;padding:0 24px;border-radius:6px;border:1px solid currentColor;background:none;color:inherit;font-weight:700;cursor:pointer}.b:disabled{opacity:.4;cursor:default}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff}header .in{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between;padding-block:18px 0}header p{margin:4px 0 14px;color:#cfe0f8;font-size:15px}
+nav{display:flex;gap:4px;align-self:end}nav button{min-height:48px;padding:0 24px;border:0;border-radius:8px 8px 0 0;background:#ffffff1f;color:#fff;font-weight:700;cursor:pointer}nav button:disabled{opacity:.5;cursor:default}nav button[aria-current=page]{background:var(--bg);color:var(--ink)}
+.res nav button[aria-current=page]{background:#fff;color:#1553b0;border-radius:8px}.res nav{padding-bottom:10px}
+</style>
+<header><div class="in"><div><h1>Permeability of a periodic cell</h1><p>Mohammad Irfan Yattoo, homogenization project, Centrale Nantes</p></div>
+<nav aria-label="Steps"><button id="t-model" aria-current="page">Model</button><button id="t-results" disabled>Results</button></nav></div></header>
+
+<style>
+#model .in{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:28px clamp(24px,4vw,56px);padding-block:28px 48px;align-items:start}
+#lead{grid-column:1/-1;margin:0;font-size:18px;max-width:72ch}#model .in>div{grid-column:2;grid-row:2/4}#cellfig,#gridfig{grid-column:1}#howfig{margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}#how{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:18px}#how li{display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px;align-items:center}#how canvas{display:block;width:100%;aspect-ratio:1;border-radius:6px}
+figure{margin:0}figure h2{margin-bottom:10px}figure canvas{display:block;width:100%;aspect-ratio:1;border-radius:6px}
+#c1.grab{cursor:grab;touch-action:none}
+.key{display:grid;gap:6px;margin-top:12px;font-size:15px}.key div{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start}.key i{height:18px;margin-top:3px;border-radius:3px;border:1px solid #a9803f;background:#e6c894}.key .w{border-color:#1553b0;background:#dcebfb}
+fieldset{border:0;padding:0;margin:0 0 22px}legend{padding:0;font-weight:700;font-size:19px;margin-bottom:8px}
+.radios{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:8px}
+.radios label{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-weight:600;line-height:1.25}.radios label:has(:checked){border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.radios input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--blue)}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.4em;gap:12px;align-items:center}.row output{text-align:right;font-weight:700}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 20px;padding:14px 0;border-block:1px solid var(--line)}.facts dt{color:var(--soft);font-size:15px}.facts dd{margin:0;font-size:22px;font-weight:700}
+.go{display:flex;flex-wrap:wrap;gap:10px}.run{background:var(--blue);color:var(--bg);border-color:var(--blue)}.go .b{flex:1 1 150px}
+#msg{min-height:1.5em;margin:10px 0 0;font-weight:600}
+@media(max-width:800px){#model .in{grid-template-columns:minmax(0,1fr)}#model .in>div{grid-column:1;grid-row:auto}}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr) auto;gap:0 12px}.row input{grid-column:1/-1;grid-row:2}#how li{grid-template-columns:120px minmax(0,1fr);gap:14px}.radios{gap:6px}.radios label{padding:8px 10px}}
+</style>
+<main id="model"><div class="in">
+  <p id="lead">How easily does water pass between the grains of a sand or a rock? Build one small cell of the material here, press Run, and the page computes its permeability K. A larger K means an easier flow.</p>
+  <figure id="cellfig"><h2>The cell, meshed</h2><canvas id="c1" role="img" aria-label="Unit cell with the mesh in the pores and the solid grains"></canvas>
+    <div class="radios" style="margin-top:12px"><label><input type="radio" name="show" id="sh-p" value="pores">Mesh on the pores</label><label><input type="radio" name="show" id="sh-g" value="grains">Mesh on the grains</label></div>
+    <div class="key"><div><i></i><span><b>Grains.</b> Solid material, zero velocity on the boundary.</span></div><div><i class="w"></i><span><b>Pores.</b> Water. The flow is solved on the mesh of the pores.</span></div></div></figure>
+  <div><form id="form">
+    <fieldset><legend>Type of cell</legend><div class="radios">
+      <label><input type="radio" name="type" id="ty-one" value="one">One grain</label><label><input type="radio" name="type" id="ty-rnd" value="rnd">Random grains</label></div></fieldset>
+    <fieldset id="f-one"><legend>Grain</legend>
+      <div class="row"><label for="R">Radius R</label><input type="range" id="R" min="0.05" max="0.2" step="0.005"><output id="o-R"></output></div>
+      <div class="row"><label for="xc">Centre, horizontal</label><input type="range" id="xc" min="0.35" max="0.65" step="0.005"><output id="o-xc"></output></div>
+      <div class="row"><label for="yc">Centre, vertical</label><input type="range" id="yc" min="0.35" max="0.65" step="0.005"><output id="o-yc"></output></div>
+      <p class="soft" style="margin:0">Or drag the grain in the picture.</p></fieldset>
+    <fieldset id="f-rnd"><legend>Grains</legend>
+      <div class="radios" style="margin-bottom:8px"><label><input type="radio" name="meth" id="me-cut" value="cut">Repeat, then cut</label><label><input type="radio" name="meth" id="me-side" value="side">Match the sides</label></div>
+      <div class="row"><label for="n">Number</label><input type="range" id="n" min="6" max="24" step="1"><output id="o-n"></output></div>
+      <div class="row"><label for="phi">Porosity</label><input type="range" id="phi" min="0.5" max="0.85" step="0.01"><output id="o-phi"></output></div>
+      <div class="row"><label for="irr">Irregularity</label><input type="range" id="irr" min="0" max="1.9" step="0.1"><output id="o-irr"></output></div>
+      <button type="button" class="b" id="new" style="width:100%;margin-top:8px">New random cell</button></fieldset>
+    <fieldset><legend>Mesh</legend><div class="radios" style="--n:3">
+      <label><input type="radio" name="h" id="h-1" value="0.03">Coarse</label><label><input type="radio" name="h" id="h-2" value="0.022">Medium</label><label><input type="radio" name="h" id="h-3" value="0.014">Fine</label></div></fieldset>
+    <dl class="facts"><div><dt>Porosity</dt><dd id="i-phi"></dd></div><div><dt>Grains</dt><dd id="i-n"></dd></div><div><dt id="i-tl">Triangles</dt><dd id="i-t"></dd></div></dl>
+    <div class="go"><button type="submit" class="b run" id="run">Run</button><button type="button" class="b" id="see" disabled>See results</button></div>
+    <p id="msg" role="status"></p>
+  </form>
+  <section id="howfig"><h2 id="how-t"></h2><ol id="how"></ol></section></div>
+  <figure id="gridfig"><h2>The same cell, 3 × 3</h2><canvas id="c9" role="img" aria-label="Grid of nine copies of the cell"></canvas><p class="soft">The red square is the cell above. Every grain continues across the sides, so the cell is periodic.</p></figure>
+</div></main>
+
+<style>
+#results{background:var(--band);color:#fff;min-height:calc(100vh - 90px)}#results .soft{color:#cfe0f8}#results .in{padding-block:22px 48px}
+.work{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,3.6vw,52px);align-items:start}
+.stage{position:relative;aspect-ratio:1;background:#071c40;border-radius:6px;overflow:hidden}.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.scale{display:flex;align-items:center;gap:10px;font-size:15px;margin:10px 0 6px}.scale i{flex:1;height:10px;border-radius:2px}
+#results input[type=range]{accent-color:var(--sand)}
+.opts{display:flex;flex-wrap:wrap;gap:4px 24px}.opts label{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}.opts input{width:20px;height:20px;margin:0;accent-color:var(--sand)}
+.K{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:18px}.K>b{font-size:30px}
+.mat{display:grid;grid-template-columns:auto auto;gap:2px 24px;padding:4px 16px;border:solid #fff;border-width:0 2px;font-size:clamp(20px,2.2vw,27px);font-weight:700;white-space:nowrap}.mat span{text-align:right}
+#polar{display:block;width:100%;height:300px}#polar text{font-size:14px;fill:#cfe0f8}
+table{width:100%;border-collapse:collapse;margin-top:8px}td,th{padding:9px 0;border-top:1px solid #ffffff3d;text-align:right;font-weight:600;white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}th{border:0;font-weight:400;color:#cfe0f8;font-size:15px}td+td,th+th{padding-left:14px}td i{display:inline-block;width:20px;height:0;border-top:3px solid;margin-right:10px;vertical-align:middle}
+.small{display:flex;flex-wrap:wrap;gap:6px 28px;margin:16px 0;font-size:15px}.small b{margin-left:6px}
+@media(max-width:800px){.work{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="results" hidden><div class="in"><div class="work">
+  <div><div class="stage" id="stage"><canvas id="cv" role="img" aria-label="Flow of the water around the grains"></canvas><canvas id="fx" aria-hidden="true"></canvas></div>
+    <div class="scale"><span id="lo"></span><i id="bar"></i><span id="hi"></span></div>
+    <div class="row"><label for="ang">Push direction θ</label><input type="range" id="ang" min="0" max="355" step="5"><output id="o-ang"></output></div>
+    <div class="opts"><label><input type="radio" name="fld" id="fl-s" value="s">Velocity</label><label><input type="radio" name="fld" id="fl-p" value="p">Pressure</label><label><input type="checkbox" id="nine">3 × 3 cells</label><label><input type="checkbox" id="cut">Lines along θ <span id="cutv" style="font-weight:400"></span></label></div></div>
+  <div><h2 style="margin-bottom:12px">Permeability of the cell</h2>
+    <p class="soft" style="margin:-4px 0 14px">How easily the water passes. First column: push to the right. Second column: push upwards.</p>
+    <div class="K"><b>K =</b><div class="mat" id="mat"></div></div>
+    <div class="small" id="small"></div>
+    <h2 style="margin-top:22px">K in every direction</h2><svg id="polar" role="img" aria-label="Polar chart of K against the direction"></svg>
+    <table><thead><tr><th></th><th id="th1"></th><th>difference</th></tr></thead><tbody id="tb"></tbody></table>
+    <p class="soft" id="note" style="font-size:15px"></p>
+    <div class="go" style="margin-top:18px"><button class="b" id="back" style="flex:0 1 auto">Change the model</button></div></div>
+</div></div></main>
+
+<script src="lib/delaunator.min.js"></script>
+<script src="solver.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
