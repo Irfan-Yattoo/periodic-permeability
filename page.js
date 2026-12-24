@@ -267,7 +267,5 @@ const ro = new ResizeObserver(() => { if ($("results").hidden) drawModel(); else
 for (const g of ["c1", "c9", "stage", "polar"]) ro.observe($(g));
 
 const start = d => { if (d && d.type) Object.assign(st, d); const again = st.solved; st.solved = false; controls(); model(); if (again) { solve(); controls(); } show(location.hash.slice(1)); };
-const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => st);
-if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
+start();
 }
